@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>WiggleWaggle - Remote</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* The remote is a phone screen, so buttons need to be thumb-sized and the
+     page needs to be scrollable if a scene has a lot of buttons. */
+  body { overflow-y: auto; }
+  #app { min-height: 100vh; }
+  button:disabled { cursor: not-allowed; }
+</style>
+</head>
+<body>
+  <main id="app"></main>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="remote.js"></script>
+</body>
+</html>

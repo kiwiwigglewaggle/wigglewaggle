@@ -1,0 +1,236 @@
+/* ============================================================================
+   WiggleWaggle design tokens
+   ----------------------------------------------------------------------------
+   Palette (named, not just used ad-hoc):
+     --cream     #FFF8EC   page background - soft, not stark white
+     --sunshine  #FFC93C   warm yellow - buttons, highlights
+     --sky       #6EC3F4   blue - secondary actions, ride/outside accents
+     --grass     #7ED957   green - success, farm theme
+     --coral     #FF6F59   coral - primary call-to-action, celebration
+     --plum      #4A3F6B   deep plum - body text (soft-black, not pure #000)
+     --line      #EADFC8   hairline / card borders
+
+   Type:
+     display -> "Baloo 2"  (round, bouncy - carries the brand personality)
+     body    -> "Nunito"   (rounded sans, very readable for early readers)
+
+   Signature element: a hand-drawn "wiggly trail" (a dashed, gently curved
+   path) that a little paw-print hops along. It threads through the main
+   menu and appears again as a loading motif - it's the one place we spend
+   visual boldness, tying together "Wiggle" (movement) and "Waggle"
+   (a dog's happy tail) in a single shape.
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700;800&display=swap');
+
+:root {
+  --cream: #FFF8EC;
+  --sunshine: #FFC93C;
+  --sky: #6EC3F4;
+  --grass: #7ED957;
+  --coral: #FF6F59;
+  --plum: #4A3F6B;
+  --line: #EADFC8;
+
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+
+  --shadow-soft: 0 10px 24px rgba(74, 63, 107, 0.12);
+  --shadow-press: 0 4px 10px rgba(74, 63, 107, 0.16);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--cream);
+  color: var(--plum);
+  font-family: 'Nunito', sans-serif;
+  height: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, .display {
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-weight: 800;
+  margin: 0;
+}
+
+button {
+  font-family: 'Nunito', sans-serif;
+  cursor: pointer;
+  border: none;
+}
+
+/* Respect folks who've asked for reduced motion at the OS level. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* Reduced-animation "Safe mode" - toggled by adding this class to <body>. */
+body.safe-mode * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Big friendly buttons - used heavily on the phone remote and in TV overlays
+   --------------------------------------------------------------------------- */
+.big-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 84px;
+  padding: 14px 10px;
+  border-radius: var(--radius-md);
+  background: var(--sunshine);
+  color: var(--plum);
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.big-button:active {
+  transform: translateY(2px) scale(0.98);
+  box-shadow: var(--shadow-press);
+}
+.big-button .emoji { font-size: 2rem; line-height: 1; }
+
+.big-button.coral   { background: var(--coral); color: #fff; }
+.big-button.sky     { background: var(--sky); color: #fff; }
+.big-button.grass   { background: var(--grass); color: #29431f; }
+.big-button.outline {
+  background: #fff;
+  border: 3px solid var(--line);
+  color: var(--plum);
+}
+.big-button:disabled {
+  opacity: 0.45;
+  transform: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------------------
+   The wiggly trail - our signature element. Reused wherever we need a
+   playful connective thread (main menu, loading state).
+   --------------------------------------------------------------------------- */
+.wiggly-trail {
+  width: 100%;
+  height: 28px;
+  display: block;
+}
+.wiggly-trail path {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 16;
+}
+
+.pawprint-bounce {
+  display: inline-block;
+  animation: pawBounce 1.1s ease-in-out infinite;
+}
+@keyframes pawBounce {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-8px) rotate(4deg); }
+}
+
+/* ---------------------------------------------------------------------------
+   Layout helpers shared by all pages
+   --------------------------------------------------------------------------- */
+.screen {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.card {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  padding: 28px;
+  max-width: 640px;
+  width: 100%;
+}
+
+.eyebrow {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--coral);
+  font-size: 0.85rem;
+}
+
+.room-code {
+  font-family: 'Baloo 2', sans-serif;
+  font-size: 3.4rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--coral);
+  background: #fff;
+  border-radius: var(--radius-md);
+  padding: 10px 26px;
+  display: inline-block;
+  box-shadow: var(--shadow-soft);
+}
+
+.pill {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 2px solid var(--line);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+a { color: inherit; }
+
+.grid-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  width: 100%;
+}
+@media (min-width: 480px) {
+  .grid-buttons.cols-3 { grid-template-columns: repeat(3, 1fr); }
+}
+
+.field-label {
+  display: block;
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: var(--plum);
+  margin-bottom: 6px;
+  margin-top: 12px;
+}
+.field-input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 3px solid var(--line);
+  font-family: 'Nunito', sans-serif;
+  font-size: 1rem;
+  background: #fff;
+  color: var(--plum);
+  margin-bottom: 4px;
+}
+.field-input:focus {
+  outline: 3px solid var(--sky);
+  border-color: var(--sky);
+}

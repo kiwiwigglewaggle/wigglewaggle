@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>WiggleWaggle - TV Screen</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* This page is meant to fill a TV, so keep everything extra large. */
+  #app h1, #app h2 { line-height: 1.25; }
+  #start-overlay {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at top, #FFE7B8, var(--cream));
+  }
+  #start-adventure-sound {
+    font-family: 'Baloo 2', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    padding: 26px 46px;
+    border-radius: 999px;
+    background: var(--coral);
+    color: #fff;
+    box-shadow: 0 14px 30px rgba(255, 111, 89, 0.4);
+  }
+  #start-adventure-sound:active { transform: scale(0.97); }
+</style>
+</head>
+<body>
+
+  <!-- Browsers require a tap before they'll allow audio, so the very first
+       thing anyone sees is this big friendly button. -->
+  <div id="start-overlay">
+    <div class="screen" style="padding:0;">
+      <p class="eyebrow">WiggleWaggle</p>
+      <h1 style="font-size:2.6rem; margin: 8px 0 26px;">Move. Play. Learn.</h1>
+      <button id="start-adventure-sound">▶ Start Adventure Sound</button>
+    </div>
+  </div>
+
+  <main id="app"></main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="content.js"></script>
+  <script src="play.js"></script>
+</body>
+</html>

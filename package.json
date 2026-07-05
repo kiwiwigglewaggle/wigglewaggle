@@ -1,0 +1,13 @@
+{
+  "name": "wigglewaggle",
+  "version": "0.1.0",
+  "description": "WiggleWaggle - Move. Play. Learn. A gentle web-based TV + phone-remote learning adventure prototype for children aged 4-8.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
