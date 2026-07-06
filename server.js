@@ -212,7 +212,10 @@ io.on('connection', (socket) => {
       if (state.sceneId === 'outside' && state.justEntered) {
         analytics.outsideModeStarts += 1;
       }
-      if (state.sceneId === 'home' && state.justStartedAdventure) {
+      // 'arrival' is the adventure-redesign welcome scene; 'home'/'map'
+      // kept for older clients.
+      if (state.justStartedAdventure &&
+          (state.sceneId === 'arrival' || state.sceneId === 'home' || state.sceneId === 'map')) {
         analytics.adventuresStarted += 1;
       }
       saveAnalyticsSoon();

@@ -38,6 +38,17 @@
 
   --shadow-soft: 0 10px 24px rgba(74, 63, 107, 0.12);
   --shadow-press: 0 4px 10px rgba(74, 63, 107, 0.16);
+
+  /* Design-system aliases (--ww-*) for the same palette - use either name. */
+  --ww-sky: var(--sky);
+  --ww-grass: var(--grass);
+  --ww-sun: var(--sunshine);
+  --ww-coral: var(--coral);
+  --ww-purple: #9B7EDE;
+  --ww-blue: #4D9DE0;
+  --ww-green: #5CB85C;
+  --ww-cream: var(--cream);
+  --ww-shadow: var(--shadow-soft);
 }
 
 * { box-sizing: border-box; }
@@ -200,6 +211,499 @@ body.safe-mode * {
 }
 
 a { color: inherit; }
+
+/* ---------------------------------------------------------------------------
+   Illustrations & motion (used by the TV screen)
+   ----------------------------------------------------------------------------
+   All of these are pure CSS animations, so both the OS-level
+   prefers-reduced-motion rule and the in-game Safe Mode class above
+   automatically switch them off - no JS changes needed.
+   --------------------------------------------------------------------------- */
+.ww-art { display: inline-block; vertical-align: middle; }
+
+/* A row of countable critters/items. overflow:hidden keeps the hop-in
+   entrance from poking outside the card. */
+.critter-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 8px;
+  min-height: 72px;
+  overflow: hidden;
+  padding: 6px 0;
+}
+
+/* Entrance: each critter hops in from the left, one after another
+   (the stagger comes from an inline animation-delay). */
+.hop-in {
+  display: inline-block;
+  animation: hopAcross 1s cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@keyframes hopAcross {
+  0%   { transform: translate(-240px, 0);   opacity: 0; }
+  10%  { opacity: 1; }
+  22%  { transform: translate(-180px, -26px); }
+  38%  { transform: translate(-120px, 0); }
+  54%  { transform: translate(-78px, -18px); }
+  70%  { transform: translate(-38px, 0); }
+  85%  { transform: translate(-12px, -10px); }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* Once landed, critters keep a gentle idle bob (on the inner svg so it
+   doesn't fight the hop-in transform on the wrapper). */
+.hop-in .ww-art { animation: idleBob 2.6s ease-in-out 1.2s infinite; }
+@keyframes idleBob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-4px); }
+}
+
+/* Pop-in for big scene icons and newly-found Name Quest letters. */
+.art-pop {
+  display: inline-block;
+  animation: artPop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes artPop {
+  from { transform: scale(0); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+/* Shape Hunt shapes sway gently while the child looks for the answer. */
+.shape-wobble {
+  display: inline-block;
+  animation: shapeWobble 2.4s ease-in-out infinite;
+}
+@keyframes shapeWobble {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+
+/* Ride: the chosen vehicle drives happily off-screen after a correct answer. */
+.drive-away { animation: driveAway 1.3s ease-in forwards; }
+@keyframes driveAway {
+  20%  { transform: translateX(-14px); }
+  100% { transform: translateX(90vw); }
+}
+
+/* Celebration confetti - spawned by celebrate() in play.js, removed again
+   a couple of seconds later. Gentle and brief, never flashing. */
+.celebrate-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 40;
+}
+.confetti-piece {
+  position: absolute;
+  top: -24px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  animation: confettiFall linear both;
+}
+@keyframes confettiFall {
+  to { transform: translateY(110vh) rotate(var(--spin, 720deg)); }
+}
+.celebrate-star {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  animation: starBurst 1.4s ease-out both;
+}
+@keyframes starBurst {
+  0%   { transform: translate(-50%, -50%) scale(0) rotate(-20deg); opacity: 0; }
+  35%  { transform: translate(-50%, -50%) scale(1.25) rotate(8deg); opacity: 1; }
+  60%  { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.1) rotate(0deg); opacity: 0; }
+}
+
+/* ---------------------------------------------------------------------------
+   WiggleWaggle Valley - the living world (world.js)
+   --------------------------------------------------------------------------- */
+.world-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+}
+.world-svg {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+.world-label {
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  fill: var(--plum);
+  paint-order: stroke;
+  stroke: #FFF8EC;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.world-locked { opacity: 0.45; }
+
+/* The dotted paw-print trail Pip trots along. */
+.world-trail {
+  fill: none;
+  stroke: #FFF8EC;
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-dasharray: 1 20;
+}
+
+/* Pip glides between trail points (transform set inline by world.js). */
+.pip-holder { transition: transform 0.6s cubic-bezier(0.45, 0.05, 0.4, 1.2); }
+.pip-inner { transform-origin: 30px 60px; }
+.pip-inner.pip-walking  { animation: pipHop 0.32s ease-in-out 2; }
+.pip-inner.pip-wiggling { animation: pipWiggle 0.3s ease-in-out 3; }
+.pip-inner.pip-jumping  { animation: pipJump 0.6s cubic-bezier(0.3, 0.6, 0.4, 1); }
+.pip-inner.pip-shaking  { animation: pipShake 0.5s ease-in-out; }
+@keyframes pipHop    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+@keyframes pipWiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+@keyframes pipJump   { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-30px); } }
+@keyframes pipShake  { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+/* Ambient life: drifting clouds, waving grass, twinkles, butterflies. */
+.world-cloud { animation: cloudDrift linear infinite; }
+@keyframes cloudDrift {
+  from { transform: translateX(-260px); }
+  to   { transform: translateX(1100px); }
+}
+.world-grass {
+  fill: none;
+  stroke: #5CB85C;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  animation: grassSway 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+}
+@keyframes grassSway {
+  0%, 100% { rotate: -6deg; }
+  50%      { rotate: 7deg; }
+}
+.world-sparkle { animation: sparkleTwinkle 2.6s ease-in-out infinite; }
+@keyframes sparkleTwinkle {
+  0%, 100% { opacity: 0.15; }
+  50%      { opacity: 1; }
+}
+.world-butterfly { animation: butterflyFloat ease-in-out infinite alternate; }
+@keyframes butterflyFloat {
+  0%   { transform: translate(0, 0); }
+  30%  { transform: translate(60px, -26px); }
+  60%  { transform: translate(130px, 6px); }
+  100% { transform: translate(200px, -30px); }
+}
+
+/* RewardStars - sticker row along the top. */
+.reward-stars {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0 4px;
+}
+.reward-star-off { opacity: 0.2; }
+.reward-star-on  { filter: drop-shadow(0 3px 6px rgba(255, 201, 60, 0.6)); }
+
+/* StoryPrompt - Pip's big speech bubble at the bottom of the TV. */
+.story-prompt {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 8px 22px 16px;
+}
+.story-prompt-bubble {
+  flex: 1;
+  background: #fff;
+  border-radius: var(--radius-lg);
+  border-bottom-left-radius: 6px;
+  box-shadow: var(--shadow-soft);
+  padding: 14px 22px;
+}
+.story-prompt-bubble p {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+}
+
+/* ---------------------------------------------------------------------------
+   PhoneRemoteControls - the kid-controller layout on the phone
+   --------------------------------------------------------------------------- */
+.pad-cross {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-areas: ". up ." "left mid right" ". down .";
+  gap: 10px;
+  width: 100%;
+}
+.pad-up    { grid-area: up; }
+.pad-down  { grid-area: down; }
+.pad-left  { grid-area: left; }
+.pad-right { grid-area: right; }
+.pad-mid   { grid-area: mid; }
+.pad-cross .big-button { min-height: 88px; font-size: 1.05rem; }
+.pad-cross .emoji { font-size: 2.1rem; }
+.pad-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  width: 100%;
+  margin-top: 14px;
+}
+.pad-actions .big-button { min-height: 92px; }
+.pad-actions .go-button { grid-column: 1 / -1; min-height: 72px; font-size: 1.1rem; }
+
+/* ---------------------------------------------------------------------------
+   Video moments (CutScenePlayer / AnimatedPlaceholder) - media.js
+   --------------------------------------------------------------------------- */
+.cutscene-stage {
+  width: 100%;
+  max-width: 760px;
+  aspect-ratio: 16 / 9;
+  background: #1E1A33;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cutscene-video { width: 100%; height: 100%; object-fit: cover; }
+.cutscene-bigplay {
+  position: absolute;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: var(--coral);
+  color: #fff;
+  font-size: 3rem;
+  box-shadow: var(--shadow-soft);
+}
+.animated-placeholder {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 35%, #FFF3D6, #FFE7B8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.placeholder-float { animation: placeholderFloat 2.6s ease-in-out infinite; }
+@keyframes placeholderFloat {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50%      { transform: translateY(-16px) rotate(2deg); }
+}
+.placeholder-orbit {
+  position: absolute;
+  font-size: 1.6rem;
+  animation: sparkleTwinkle 2s ease-in-out infinite;
+}
+.placeholder-orbit.o1 { left: 22%; top: 25%; }
+.placeholder-orbit.o2 { right: 20%; top: 60%; animation-delay: 0.6s; }
+.placeholder-orbit.o3 { right: 30%; top: 20%; animation-delay: 1.2s; }
+
+/* Floating subtitle bar (SubtitleText) when no story bubble is on screen. */
+.subtitle-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  transform: translateX(-50%);
+  max-width: 80%;
+  background: rgba(74, 63, 107, 0.88);
+  color: #fff;
+  font-family: 'Baloo 2', 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 1.2rem;
+  padding: 10px 22px;
+  border-radius: 999px;
+  z-index: 45;
+  text-align: center;
+}
+
+/* CountdownPrompt - Ready? 3 2 1 WIGGLE! */
+.countdown-word {
+  font-family: 'Baloo 2', sans-serif;
+  font-weight: 800;
+  font-size: 7rem;
+  color: var(--coral);
+}
+.countdown-pop { animation: countdownPop 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes countdownPop {
+  0%   { transform: scale(0.2); opacity: 0; }
+  40%  { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* AnimatedReward extras: bubbles rise, mud splashes bounce, sheep dance. */
+.bubble-piece {
+  position: absolute;
+  bottom: -60px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.95), rgba(110,195,244,0.5));
+  border: 2px solid rgba(255,255,255,0.8);
+  animation: bubbleRise ease-in both;
+}
+@keyframes bubbleRise {
+  to { transform: translateY(-115vh); }
+}
+.splash-piece {
+  position: absolute;
+  bottom: -20px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50% 50% 60% 40%;
+  background: #8A6A4A;
+  animation: splashUp ease-out both;
+}
+@keyframes splashUp {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  55%  { transform: translateY(-55vh) scale(1.2); opacity: 1; }
+  100% { transform: translateY(-10vh) scale(0.6); opacity: 0; }
+}
+.dance-row {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 12px;
+}
+.dance-critter { display: inline-block; animation: critterDance 0.6s ease-in-out 5 alternate; }
+@keyframes critterDance {
+  from { transform: rotate(-10deg) translateY(0); }
+  to   { transform: rotate(10deg) translateY(-14px); }
+}
+
+/* StickerReward - the badge chip on the reward screen. */
+.sticker-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--cream);
+  border: 3px dashed var(--sunshine);
+  font-size: 1.05rem;
+}
+.sticker-reward .sticker-emoji { font-size: 1.9rem; }
+.sticker-reward .sticker-art .ww-art { display: block; }
+
+/* ---------------------------------------------------------------------------
+   Illustrated mini-adventure scenes (scenes.js)
+   --------------------------------------------------------------------------- */
+.scene-screen { justify-content: flex-start; padding-top: 16px; }
+.scene-eyebrow { margin-bottom: 8px; }
+.scene-stage {
+  width: 100%;
+  max-width: 860px;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+.scene-stage svg { display: block; width: 100%; height: auto; }
+.stage-bathroom { background: linear-gradient(180deg, #CBBDE8 0%, #EFE6FF 34%, #FFF3E4 100%); }
+.stage-paddock  { background: linear-gradient(180deg, #BFE5FA 0%, #E3F4FE 55%, #D9F2C0 100%); }
+.stage-woods    { background: linear-gradient(180deg, #A8D8F0 0%, #D9F0E2 50%, #C4EBA6 100%); }
+.scene-caption { width: 100%; max-width: 860px; padding: 10px 4px 4px; }
+
+/* Toothbrushing poses: the child's brushing arm moves per routine step. */
+#tb-arm { transform-box: fill-box; transform-origin: 20% 90%; }
+#tb-brush { transform-box: fill-box; transform-origin: center; }
+.tb-pose-wave #tb-arm { animation: tbWave 0.9s ease-in-out infinite; }
+@keyframes tbWave {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-28deg) translateY(-10px); }
+}
+.tb-pose-paste #tb-arm { transform: rotate(16deg) translate(26px, 6px); }
+.tb-pose-left #tb-brush   { animation: tbScrub 0.5s ease-in-out infinite alternate; }
+.tb-pose-right #tb-brush  { transform: translateX(26px); animation: tbScrub 0.5s ease-in-out infinite alternate; }
+.tb-pose-top #tb-brush    { transform: translateY(-7px); animation: tbScrub 0.55s ease-in-out infinite alternate; }
+.tb-pose-bottom #tb-brush { transform: translateY(7px); animation: tbScrub 0.55s ease-in-out infinite alternate; }
+@keyframes tbScrub {
+  from { translate: -10px 0; }
+  to   { translate: 12px 0; }
+}
+.tb-pose-rinse #tb-arm { transform: rotate(30deg) translate(40px, 20px); opacity: 0.9; }
+.tb-pose-rinse #tb-teeth { filter: drop-shadow(0 0 6px #FFC93C); }
+
+/* Brush-along progress bar. */
+.brush-progress {
+  width: 100%;
+  max-width: 860px;
+  height: 16px;
+  margin-top: 10px;
+  border-radius: 999px;
+  background: #fff;
+  border: 3px solid var(--line);
+  overflow: hidden;
+}
+.brush-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--sky), var(--grass));
+  transition: width linear;
+}
+
+/* Sheep jump the fence in a happy arc, then (on the right answer) dance. */
+.sheep-jumper { animation: sheepJump 2.4s cubic-bezier(0.4, 0, 0.5, 1) both; }
+@keyframes sheepJump {
+  0%   { transform: translate(0, 0); }
+  32%  { transform: translate(390px, -14px); }
+  50%  { transform: translate(490px, -132px) rotate(-8deg); }
+  68%  { transform: translate(590px, -14px) rotate(4deg); }
+  100% { transform: translate(700px, 0); }
+}
+.sheep-jumper.sheep-dancing {
+  animation: sheepDance 0.55s ease-in-out 6 alternate;
+  transform: translate(700px, 0); /* stay landed while dancing */
+}
+@keyframes sheepDance {
+  from { transform: translate(700px, 0) rotate(-9deg); }
+  to   { transform: translate(700px, -16px) rotate(9deg); }
+}
+
+/* Shape Trail: found shapes bounce, then fly into the basket. */
+.trail-shape { transform-box: view-box; }
+.shape-found-bounce { animation: shapeFoundBounce 0.5s cubic-bezier(0.2, 1.6, 0.4, 1); }
+@keyframes shapeFoundBounce {
+  0%   { translate: 0 0; }
+  50%  { translate: 0 -26px; }
+  100% { translate: 0 0; }
+}
+
+/* The location Pip is standing on gently bounces. */
+.world-here { animation: hereBounce 1.6s ease-in-out infinite; }
+@keyframes hereBounce {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+/* Hotspot ring: the pulsing "walk here!" zone around the next live place. */
+.hotspot-ring {
+  fill: rgba(255, 201, 60, 0.14);
+  stroke: var(--sunshine);
+  stroke-width: 3;
+  stroke-dasharray: 4 10;
+  stroke-linecap: round;
+  animation: hotspotPulse 2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@keyframes hotspotPulse {
+  0%, 100% { transform: scale(1); opacity: 0.75; }
+  50%      { transform: scale(1.12); opacity: 1; }
+}
+
+/* Camera zoom when Pip steps into a hotspot (origin set inline). */
+.world-svg { transition: transform 1.1s cubic-bezier(0.5, 0, 0.3, 1); }
+.world-svg.world-zoomed { transform: scale(1.9); }
 
 .grid-buttons {
   display: grid;

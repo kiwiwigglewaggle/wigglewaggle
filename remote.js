@@ -174,8 +174,17 @@ function renderFromState(state) {
     return;
   }
 
+  // The living Valley world asks for the kid-controller layout: big
+  // arrows, Wiggle, Jump and GO - instead of a scene-specific button list.
+  if (state.layout === 'controller') {
+    PhoneRemoteControls(state);
+    return;
+  }
+
   const buttons = (state.buttons || []).filter(b => b.id !== 'settings');
-  const isMenu = state.sceneId === 'home';
+  // The Valley Map ('map', formerly 'home') lists quests in a single
+  // column; everything else uses the compact 3-across grid.
+  const isMenu = state.sceneId === 'home' || state.sceneId === 'map';
 
   app.innerHTML = `
     <div class="screen" style="justify-content:flex-start; padding-top:20px;">
@@ -229,6 +238,55 @@ function renderFromState(state) {
 
 function sendButton(id) {
   socket.emit('remote:button', { id });
+}
+
+// ---------------------------------------------------------------------------
+// PhoneRemoteControls - the kid-controller for exploring the Valley.
+// Big arrows steer Pip; Wiggle/Jump make him react; GO visits a place.
+// WHERE TO EDIT: labels/emoji below; sizes in style.css (.pad-arrows etc).
+// ---------------------------------------------------------------------------
+function PhoneRemoteControls(state) {
+  app.innerHTML = `
+    <div class="screen" style="justify-content:flex-start; padding-top:20px;">
+      <p class="pill" style="margin-bottom:12px;">${state.childName ? '🐾 ' + escapeHtml(state.childName) + '’s controller' : 'WiggleWaggle'}</p>
+
+      <div class="pad-cross">
+        <button class="big-button sky pad-up" data-id="nav-up"><span class="emoji">⬆️</span>Up</button>
+        <button class="big-button sky pad-left" data-id="nav-left"><span class="emoji">⬅️</span>Left</button>
+        <button class="big-button coral pad-mid" data-id="choose"><span class="emoji">✅</span>GO!</button>
+        <button class="big-button sky pad-right" data-id="nav-right"><span class="emoji">➡️</span>Right</button>
+        <button class="big-button sky pad-down" data-id="nav-down"><span class="emoji">⬇️</span>Down</button>
+      </div>
+
+      <div class="pad-actions">
+        <button class="big-button grass" data-id="wiggle"><span class="emoji">🐛</span>Wiggle!</button>
+        <button class="big-button" data-id="jump"><span class="emoji">🦘</span>Jump!</button>
+        <button class="big-button outline go-button" data-id="replay-voice"><span class="emoji">🔊</span>Hear Pip Again</button>
+      </div>
+
+      <div style="width:100%; border-top:2px dashed var(--line); padding-top:14px; margin-top:18px;">
+        <p class="eyebrow" style="margin-bottom:8px;">Grown-ups</p>
+        <div class="grid-buttons cols-3">
+          <button class="big-button outline" data-id="sound-on"><span class="emoji">🔊</span>Sound On</button>
+          <button class="big-button outline" data-id="sound-off"><span class="emoji">🔇</span>Sound Off</button>
+          <button class="big-button outline" data-id="repeat-instruction"><span class="emoji">🔁</span>Repeat</button>
+        </div>
+      </div>
+
+      <button id="grownup-settings" class="big-button outline" style="margin-top:14px; width:100%;">
+        <span class="emoji">🔒</span> Hold for Parent Settings
+      </button>
+
+      <button class="big-button coral" data-id="stop-adventure" style="margin-top:12px; width:100%;">
+        <span class="emoji">🛑</span> Stop Adventure
+      </button>
+    </div>
+  `;
+
+  app.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => sendButton(el.dataset.id));
+  });
+  setupHoldToConfirm(document.getElementById('grownup-settings'), () => sendButton('settings'));
 }
 
 function setupHoldToConfirm(el, onConfirm) {
